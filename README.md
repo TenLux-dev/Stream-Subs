@@ -227,7 +227,9 @@ MIT License. См. файл [LICENSE](LICENSE).
 
 - **GitHub Issues:** [создать issue](https://github.com/TenLux-dev/Stream-Subs/issues)
 - **Telegram:** [@tenlux_dev](https://t.me/tenlux_dev)
-- **Сайт:** [tenlux.tech](https://tenlux.tech)
+- **Сайт проекта:** [страница Stream-Subs](https://tenlux.tech/stream-subs/en/) — сборки, контрольные суммы, changelog
+- **Кейс:** [как он устроен](https://tenlux.tech/en/cases/streamsubs.html)
+- **Студия:** [tenlux.tech](https://tenlux.tech)
 - **Автор:** CJDARKLORD / TenLux
 
 Если проект помог — поставьте ⭐ звезду, это лучшая поддержка.
