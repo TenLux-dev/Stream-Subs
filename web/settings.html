@@ -233,6 +233,22 @@
   </div>
 
   <!-- =================================================== -->
+  <!--  Microphone / Микрофон                               -->
+  <!-- =================================================== -->
+  <h2>Микрофон / Microphone</h2>
+
+  <div class="row">
+    <label for="inputDevice">Устройство ввода / Input device</label>
+    <select id="inputDevice">
+      <option value="">Системный по умолчанию / System default</option>
+    </select>
+    <div class="hint" id="inputDeviceHint">
+      Изменение применится после перезапуска Stream Subs.<br>
+      Takes effect after restarting Stream Subs.
+    </div>
+  </div>
+
+  <!-- =================================================== -->
   <!--  System / Система — автозапуск                       -->
   <!-- =================================================== -->
   <h2>Система / System</h2>
@@ -295,6 +311,7 @@
       historyLines:   parseInt($('historyLines').value),
       textShadow:     $('textShadow').value,
       testBackground: $('testBackground').value,
+      inputDevice:    $('inputDevice').value,
     };
   }
 
@@ -317,6 +334,46 @@
     $('historyLines').value   = c.historyLines !== undefined ? c.historyLines : 1;
     $('textShadow').value     = c.textShadow;
     $('testBackground').value = c.testBackground;
+    selectInputDevice(c.inputDevice || '');
+  }
+
+  // --------------------------------------------------------
+  //  Microphone / Микрофон — выбор устройства ввода
+  // --------------------------------------------------------
+  function selectInputDevice(value) {
+    const sel = $('inputDevice');
+    value = value || '';
+    sel.value = value;
+    if (value && sel.value !== value) {
+      // Устройство из старого конфига не найдено — показываем явно,
+      // чтобы при сохранении выбор не потерялся молча.
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = '#' + value + ' · не найдено / not found';
+      sel.appendChild(opt);
+      sel.value = value;
+    }
+  }
+
+  async function loadInputDevices() {
+    const sel = $('inputDevice');
+    const selected = sel.value;
+    let devices = [];
+    try {
+      const r = await fetch('/api/audio/devices');
+      if (r.ok) devices = (await r.json()).devices || [];
+    } catch (e) { /* старый сервер без эндпоинта — останется системный вариант */ }
+    sel.innerHTML = '<option value="">Системный по умолчанию / System default</option>';
+    devices.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = String(d.index);
+      let label = '#' + d.index + ' · ' + d.name;
+      if (d.hostApi) label += ' [' + d.hostApi.replace(/^Windows /, '') + ']';
+      if (d.default) label += ' · по умолчанию';
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+    selectInputDevice(selected);
   }
 
   // --------------------------------------------------------
@@ -450,11 +507,11 @@
   // --------------------------------------------------------
   //  Initial load / первичная загрузка
   // --------------------------------------------------------
-  fetch('/api/config').then(r => r.json()).then(c => {
+  loadInputDevices().then(() => fetch('/api/config')).then(r => r.json()).then(c => {
     cfgToForm(c);
     reloadPreview();
     updateUrlBox();
-  });
+  }).catch(() => {});
 </script>
 </body>
 </html>

@@ -15,6 +15,7 @@
 ## ✨ Features
 
 - 🎤 **Microphone → English subtitles** in real time
+- 🎙 **Microphone picker** — built-in mic or webcam, in settings (applies after restart)
 - ⚡ **GPU acceleration** via CUDA (0.3–0.7s latency)
 - 🎨 **Web-based settings UI** with Google Fonts support
 - 🚫 **Hallucination and banned words filter** (for stream safety)
@@ -131,6 +132,7 @@ Open `http://127.0.0.1:8000/settings`:
 - **Bottom offset** — where subtitles appear
 - **Max chars per chunk** — how to split long phrases
 - **Display time** — how long to keep subtitles on screen
+- **Microphone** — input device picker: system default, built-in mic or webcam; applies after restarting Stream Subs
 
 ### Editing word lists
 

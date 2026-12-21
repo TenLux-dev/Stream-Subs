@@ -210,6 +210,7 @@ DEFAULT_CONFIG = {
     "historyLines": 1,                                 # previous lines visible / прошлых строк
     "textShadow": "0 0 8px #000, 0 0 4px #000, 2px 2px 4px #000",
     "testBackground": "transparent",                   # for preview / для предпросмотра
+    "inputDevice": "",                                 # "" = system default / "" = системный микрофон; строка с индексом sounddevice
 }
 
 
@@ -707,6 +708,12 @@ async def reset_config():
 #  Pause / Пауза — управление из трея и API
 # ------------------------------------------------------------
 
+@app.get("/api/audio/devices")
+def api_audio_devices():
+    """Список доступных микрофонов для настроек / input devices for settings."""
+    return {"devices": input_devices(unique=True), "selected": str(load_config().get("inputDevice", "") or "")}
+
+
 @app.get("/api/pause")
 def api_pause_get():
     """Текущее состояние паузы / current pause state."""
@@ -840,17 +847,87 @@ def broadcast(text):
 #  AUDIO / АУДИО
 # ============================================================
 
+def input_devices(unique=False):
+    """Список устройств ввода / list input devices for the settings page.
+
+    Возвращает index, name, host API, число каналов и признак системного
+    устройства по умолчанию. Ошибки sounddevice не должны ронять сервер:
+    страница настроек просто покажет системный вариант.
+    """
+    items = []
+    try:
+        default_in = sd.default.device[0]
+    except Exception:
+        default_in = None
+    try:
+        hostapis = sd.query_hostapis()
+    except Exception:
+        hostapis = []
+    try:
+        for i, dev in enumerate(sd.query_devices()):
+            if int(dev.get("max_input_channels", 0)) <= 0:
+                continue
+            api_i = dev.get("hostapi")
+            api_name = hostapis[api_i]["name"] if isinstance(api_i, int) and 0 <= api_i < len(hostapis) else ""
+            items.append({
+                "index": i,
+                "name": str(dev.get("name", "")),
+                "hostApi": api_name,
+                "hostApiIndex": int(api_i) if isinstance(api_i, int) else -1,
+                "channels": int(dev["max_input_channels"]),
+                "default": i == default_in,
+            })
+    except Exception as exc:
+        print("[MIC] cannot list input devices / не удалось получить список: " + repr(exc))
+    if unique and items:
+        # Windows показывает один микрофон в нескольких API (MME, DirectSound,
+        # WASAPI, WDM-KS). В выпадающем списке оставляем по одному пункту на
+        # название, предпочитая драйвер системного микрофона (обычно MME).
+        try:
+            default_api = sd.query_devices(default_in).get("hostapi") if default_in is not None and default_in >= 0 else -1
+        except Exception:
+            default_api = -1
+        def _rank(d):
+            return (0 if d["hostApiIndex"] == default_api else (1 if "MME" in d["hostApi"] else 2),
+                    0 if d["default"] else 1, d["index"])
+        chosen = {}
+        for d in items:
+            key = d["name"].strip().lower()
+            if key not in chosen or _rank(d) < _rank(chosen[key]):
+                chosen[key] = d
+        items = sorted(chosen.values(), key=lambda d: (0 if d["default"] else 1, d["index"]))
+    return items
+
+
 def find_input():
-    """Return default input device index / индекс устройства ввода."""
+    """Индекс микрофона: выбор из настроек → системный → первый вход.
+
+    inputDevice в config.json — строка с индексом sounddevice (как в
+    /api/audio/devices). Если устройство пропало или индекс неверный,
+    возвращаемся к системному, чтобы приложение продолжило работать.
+    """
+    devices = input_devices()
+    raw = str(load_config().get("inputDevice", "") or "").strip()
+    if raw != "":
+        try:
+            idx = int(raw)
+        except Exception:
+            idx = None
+        if idx is not None and any(d["index"] == idx for d in devices):
+            return idx
+        print("[MIC] configured device #" + raw + " not found / не найдено — using system default")
+    for d in devices:
+        if d["default"]:
+            return d["index"]
+    if devices:
+        return devices[0]["index"]
+    # fallback: прежнее поведение, если список устройств получить не удалось
     try:
         d = sd.default.device[0]
         if d is not None and d >= 0:
             return d
     except Exception:
         pass
-    for i, dev in enumerate(sd.query_devices()):
-        if dev["max_input_channels"] > 0:
-            return i
     return None
 
 
