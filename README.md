@@ -197,7 +197,7 @@
 
 Stream Subs — бесплатный проект с открытым исходным кодом, который делается в свободное время. Если он помогает вашим стримам — можно поддержать разработку:
 
-- 💜 [**Lava**](https://tenlux.tech/limes/support/) — поддержать разработку через страницу поддержки TenLux
+- 💜 [**Lava**](https://tenlux.tech/support/) — поддержать разработку через страницу поддержки TenLux
 - 💰 [**DonationAlerts**](https://www.donationalerts.com/r/cjdarklord) — разовый донат
 - 🎁 [**ODA Digital**](https://cjdarklord.oda.digital/) — альтернативный вариант
 - 💎 [**TON-кошелёк**](https://tonscan.org/address/UQC4_jNOa2xfv75n-95cluaN7P4HJ3Lk00b_p1xvn1tGDKYx) — открыть в tonscan и скопировать адрес

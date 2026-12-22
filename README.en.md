@@ -191,7 +191,7 @@ This protects you: if a platform asks why something inappropriate appeared on st
 
 Stream Subs is a free open-source project built in spare time. If it helps your streams — you can support development:
 
-- 💜 [**Lava**](https://tenlux.tech/limes/support/en/) — support development via the TenLux support page
+- 💜 [**Lava**](https://tenlux.tech/support/en/) — support development via the TenLux support page
 - 💰 [**DonationAlerts**](https://www.donationalerts.com/r/cjdarklord) — one-time donation
 - 🎁 [**ODA Digital**](https://cjdarklord.oda.digital/) — alternative option
 - 💎 [**TON wallet**](https://tonscan.org/address/UQC4_jNOa2xfv75n-95cluaN7P4HJ3Lk00b_p1xvn1tGDKYx) — open in tonscan and copy the address
